@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- ANEXA pixel mark — lowercase a, 8-bit style -->
+  <rect width="16" height="16" fill="#000000"/>
+  <g fill="#ffffff">
+    <!-- bowl top -->
+    <rect x="4" y="3" width="7" height="1"/>
+    <rect x="3" y="4" width="2" height="1"/>
+    <rect x="9" y="4" width="3" height="1"/>
+    <!-- right stem -->
+    <rect x="11" y="5" width="2" height="8"/>
+    <!-- left bowl -->
+    <rect x="2" y="5" width="2" height="1"/>
+    <rect x="2" y="6" width="2" height="1"/>
+    <rect x="2" y="7" width="2" height="1"/>
+    <rect x="2" y="8" width="2" height="1"/>
+    <rect x="3" y="9" width="2" height="1"/>
+    <!-- inner bar / join -->
+    <rect x="5" y="7" width="6" height="1"/>
+    <rect x="4" y="8" width="2" height="1"/>
+    <rect x="8" y="8" width="3" height="1"/>
+    <!-- bowl bottom -->
+    <rect x="4" y="10" width="7" height="1"/>
+    <rect x="5" y="11" width="6" height="1"/>
+  </g>
+</svg>

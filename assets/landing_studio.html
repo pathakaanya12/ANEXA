@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ANEXA Offline Synthetic Worksheets</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Sometype+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --dark: #04040e;
+      --white: #ffffff;
+      --primary: #0000ff;
+      --electric: #0000ff;
+      --fg: #ffffff;
+      --bg: #04040e;
+      --font-title: "Instrument Serif", Georgia, serif;
+      --font-body: "Figtree", system-ui, sans-serif;
+      --font-display: "Sometype Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--dark); color: var(--white); }
+    body { font-family: var(--font-body); overflow-x: hidden; }
+    /* Hide scrollbar — scroll still works for hand scrub */
+    html {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      width: 0 !important;
+      height: 0 !important;
+      display: none !important;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* —— Bottom-nav (Anthracite exact structure) —— */
+    .bottom-nav {
+      z-index: 1000;
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .bottom-nav__inner {
+      width: min(calc(100vw - 32px), 438px);
+      height: 50px;
+      color: var(--white);
+      backdrop-filter: blur(4px);
+      background-color: rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-flow: column;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+      transition: height 0.35s cubic-bezier(0.65, 0, 0.35, 1), background-color 0.2s;
+    }
+    .bottom-nav.is-open .bottom-nav__inner {
+      height: min(420px, calc(100svh - 48px));
+      background-color: rgba(0, 0, 0, 0.92);
+    }
+    .bottom-nav__bar {
+      width: 100%;
+      height: 50px;
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 13px 0 9px;
+      position: relative;
+    }
+    .bottom-nav__logo {
+      width: 2.1em;
+      height: 2.1em;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      background: var(--primary);
+      color: #fff;
+      line-height: 0;
+      overflow: hidden;
+      flex: 0 0 auto;
+    }
+    .bottom-nav__logo svg {
+      width: 82%;
+      height: 82%;
+      display: block;
+      image-rendering: pixelated;
+    }
+    .bottom-nav__toggle {
+      gap: 4px;
+      color: var(--white);
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      display: flex;
+      flex-flow: column;
+      justify-content: center;
+      align-items: center;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+    }
+    .bottom-nav__toggle-bar {
+      background: currentColor;
+      width: 16px;
+      height: 2px;
+      display: block;
+    }
+    .bottom-nav__panel {
+      gap: 1.5em;
+      width: 100%;
+      flex: 0 0 auto;
+      padding: 1.25em 1em 1em;
+      display: none;
+      flex-flow: column;
+    }
+    .bottom-nav.is-open .bottom-nav__panel { display: flex; }
+    .bottom-nav__list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-flow: column;
+    }
+    .bottom-nav__link {
+      font-family: var(--font-body);
+      letter-spacing: -0.05em;
+      color: var(--white);
+      padding: 0.2em 0;
+      font-size: 2em;
+      font-weight: 500;
+      line-height: 1;
+      display: block;
+    }
+    .bottom-nav__link[aria-current]::before {
+      content: "";
+      vertical-align: 0.2em;
+      background: var(--electric);
+      width: 0.26em;
+      height: 0.26em;
+      margin-right: 0.3em;
+      display: inline-block;
+    }
+    .bottom-nav__link.is--cta { color: var(--primary); }
+    .bottom-nav__divider {
+      background: rgba(255,255,255,0.14);
+      width: 100%;
+      height: 1px;
+    }
+
+    /* —— Pixel lens hero (Anthracite exact) —— */
+    .home-hero { position: relative; }
+    /* --vvh = real browser viewport (set by JS; iframe 100svh is wrong) */
+    /* Pin length ≈ Anthracite: one screen sticky + ~1.6 screens of scroll scrub */
+    .home-hero.is-pinned {
+      height: calc(max(var(--vvh, 100vh), 560px) * 2.6);
+    }
+    .scroll-cue {
+      position: absolute;
+      left: 50%;
+      bottom: 1.4rem;
+      transform: translateX(-50%);
+      z-index: 3;
+      font-family: var(--font-display);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+      pointer-events: none;
+      transition: opacity 0.35s;
+    }
+    .scroll-cue.is-hide { opacity: 0; }
+    .pixel-lens {
+      background: var(--dark);
+      height: max(var(--vvh, 100vh), 560px);
+      min-height: 560px;
+      position: relative;
+      overflow: hidden;
+    }
+    .home-hero.is-pinned .pixel-lens {
+      position: sticky;
+      top: 0;
+    }
+    .pixel-lens__stage { position: absolute; inset: 0; }
+    .pixel-lens__stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+    }
+    .pixel-lens__content {
+      z-index: 2;
+      pointer-events: none;
+      flex-direction: column;
+      justify-content: flex-start;
+      height: 100%;
+      padding: clamp(140px, 16vh, 200px) clamp(24px, 3vw, 40px) 0;
+      display: flex;
+      position: relative;
+    }
+    .pixel-lens__content a { pointer-events: auto; }
+    .home-hero__veil {
+      pointer-events: none;
+      background: linear-gradient(rgba(4, 4, 14, 0.82) 0%, rgba(4, 4, 14, 0.25) 40%, rgba(4, 4, 14, 0) 55%);
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+    .home-hero__inner {
+      color: var(--white);
+      flex-direction: column;
+      gap: clamp(18px, 2.5vh, 28px);
+      width: 100%;
+      max-width: none;
+      display: flex;
+      position: relative;
+      z-index: 1;
+    }
+    .home-hero__title {
+      font-family: var(--font-title);
+      letter-spacing: -0.025em;
+      margin: 0;
+      max-width: 14ch;
+      font-size: clamp(3.1rem, 6.8vw, 5.25rem);
+      font-weight: 400;
+      line-height: 1.02;
+      isolation: isolate;
+    }
+    mark {
+      --mark-top: .18em;
+      --mark-height: .94em;
+      z-index: -1;
+      background: linear-gradient(var(--primary), var(--primary)) 0 var(--mark-top) / 100% var(--mark-height) no-repeat;
+      color: var(--white);
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      padding: 0 0.04em;
+    }
+    .home-hero__bottom {
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 28px 40px;
+      width: 100%;
+      margin-top: clamp(8px, 1.5vh, 20px);
+      display: flex;
+      flex-wrap: nowrap;
+    }
+    .home-hero__text {
+      color: rgba(255, 255, 255, 0.85);
+      max-width: 34rem;
+      flex: 1 1 auto;
+      margin: 0;
+      font-size: clamp(17px, 1.55vw, 20px);
+      line-height: 1.5;
+    }
+    .home-hero__actions {
+      align-items: center;
+      justify-content: flex-end;
+      gap: 28px;
+      flex: 0 0 auto;
+      margin-left: auto;
+      margin-right: 0;
+      display: flex;
+      flex-wrap: nowrap;
+      padding-bottom: 2px;
+    }
+    .fp__cta-btn {
+      border: 1px solid color-mix(in srgb, var(--fg) 70%, transparent);
+      font-family: var(--font-display);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--fg);
+      cursor: pointer;
+      background: rgba(4, 4, 14, 0.35);
+      padding: 18px 34px;
+      font-size: 13px;
+      line-height: 1.2;
+      display: inline-block;
+      transition: background 0.15s, color 0.15s;
+    }
+    .fp__cta-btn:hover,
+    .fp__cta-btn:focus-visible {
+      background: var(--fg);
+      color: var(--bg);
+    }
+    .home-hero__link {
+      font-family: var(--font-display);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--white);
+      white-space: nowrap;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+      padding-bottom: 4px;
+      font-size: 13px;
+      line-height: 1.2;
+    }
+    .home-hero__link:hover { border-color: var(--white); }
+
+    /* —— Below-fold sections —— */
+    .band {
+      background: var(--dark);
+      border-top: 1px solid rgba(255,255,255,0.14);
+      padding: 4.5rem 25px;
+      position: relative;
+      z-index: 2;
+    }
+    .band h2 {
+      font-family: var(--font-title);
+      font-weight: 400;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      letter-spacing: -0.02em;
+      margin: 0 0 0.75rem;
+      max-width: 18ch;
+    }
+    .band p {
+      margin: 0 0 1.75rem;
+      color: rgba(255,255,255,0.7);
+      max-width: 36rem;
+      line-height: 1.55;
+      font-size: 1.05rem;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .step {
+      background: var(--dark);
+      padding: 1.4rem 1.2rem 1.6rem;
+      min-height: 160px;
+    }
+    .step .n {
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--primary);
+      margin-bottom: 0.65rem;
+    }
+    .step h3 {
+      font-family: var(--font-title);
+      font-weight: 400;
+      font-size: 1.55rem;
+      margin: 0 0 0.4rem;
+    }
+    .step p { margin: 0; font-size: 0.95rem; color: rgba(255,255,255,0.62); }
+
+    footer.site {
+      border-top: 1px solid rgba(255,255,255,0.14);
+      padding: 1.25rem 25px 2rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      color: rgba(255,255,255,0.45);
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .bottom-nav__inner { transition: none; }
+    }
+    /* Laptop / short desktop — keep copy below nav, not glued to top */
+    @media (max-height: 900px) and (min-width: 901px) {
+      .pixel-lens__content { padding-top: clamp(120px, 14vh, 160px); }
+      .home-hero__inner { gap: 14px; }
+      .home-hero__bottom { margin-top: 6px; }
+      .home-hero__title { font-size: clamp(2.8rem, 5.4vw, 4.2rem); line-height: 1.04; }
+      .home-hero__text { font-size: clamp(16px, 1.4vw, 18px); }
+      .fp__cta-btn { padding: 16px 30px; font-size: 12px; }
+      .home-hero__link { font-size: 12px; }
+      .scroll-cue { bottom: 0.8rem; }
+    }
+    @media (max-width: 900px) {
+      .home-hero__bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 22px;
+      }
+      .home-hero__title { max-width: none; font-size: clamp(2.6rem, 8.5vw, 3.4rem); }
+      .home-hero__text { font-size: 16px; }
+      .fp__cta-btn { padding: 15px 28px; font-size: 12px; }
+      .home-hero__link { font-size: 12px; }
+      .home-hero__actions { gap: 18px; }
+      .pixel-lens__content { padding-top: clamp(120px, 14vh, 160px); }
+      .home-hero__bottom { margin-top: 6px; }
+    }
+    @media (max-width: 720px) {
+      .steps { grid-template-columns: 1fr; }
+      .pixel-lens__content { padding-top: 120px; }
+      .home-hero__bottom { margin-top: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="bottom-nav" data-bottom-nav-init id="nav">
+    <div class="bottom-nav__inner">
+      <div class="bottom-nav__bar">
+        <a class="bottom-nav__logo" href="#top" aria-label="ANEXA home">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+            <g fill="#ffffff">
+              <rect x="4" y="3" width="7" height="1"/>
+              <rect x="3" y="4" width="2" height="1"/>
+              <rect x="9" y="4" width="3" height="1"/>
+              <rect x="11" y="5" width="2" height="8"/>
+              <rect x="2" y="5" width="2" height="1"/>
+              <rect x="2" y="6" width="2" height="1"/>
+              <rect x="2" y="7" width="2" height="1"/>
+              <rect x="2" y="8" width="2" height="1"/>
+              <rect x="3" y="9" width="2" height="1"/>
+              <rect x="5" y="7" width="6" height="1"/>
+              <rect x="4" y="8" width="2" height="1"/>
+              <rect x="8" y="8" width="3" height="1"/>
+              <rect x="4" y="10" width="7" height="1"/>
+              <rect x="5" y="11" width="6" height="1"/>
+            </g>
+          </svg>
+        </a>
+        <button class="bottom-nav__toggle" type="button" aria-label="Open menu" aria-expanded="false" id="navToggle">
+          <span class="bottom-nav__toggle-bar"></span>
+          <span class="bottom-nav__toggle-bar"></span>
+        </button>
+      </div>
+      <div class="bottom-nav__panel">
+        <ul class="bottom-nav__list">
+          <li><a class="bottom-nav__link" href="#top" aria-current="page">Home</a></li>
+          <li><a class="bottom-nav__link" href="#how">How it works</a></li>
+          <li><a class="bottom-nav__link" href="#formats">Formats</a></li>
+          <li><a class="bottom-nav__link is--cta" href="?go=workshop" target="_parent">Open workshop</a></li>
+        </ul>
+        <div class="bottom-nav__divider"></div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="home-hero is-pinned" data-hero data-hero-open id="top">
+    <section class="pixel-lens">
+      <div class="pixel-lens__stage is-ready" data-pixel-lens data-type="hands">
+        <canvas id="pixelLens" width="1920" height="1080" aria-label="Hand meet pixel field, click to replay"></canvas>
+        <img id="handSource" src="__HAND_SRC__" alt="" width="1200" height="674" decoding="async" style="position:absolute;width:0;height:0;opacity:0;pointer-events:none" />
+      </div>
+      <div class="pixel-lens__content">
+        <div class="home-hero__veil" aria-hidden="true"></div>
+        <div class="home-hero__inner">
+          <h1 class="home-hero__title">
+            <mark>Turn</mark> any topic<br />
+            into <mark>offline</mark><br />
+            worksheets.
+          </h1>
+          <div class="home-hero__bottom">
+            <p class="home-hero__text">
+              ANEXA builds offline synthetic worksheets for classrooms. Summaries, Q&amp;A and MCQs from text, PDFs or images, fully local on your machine.
+            </p>
+            <div class="home-hero__actions">
+              <a class="fp__cta-btn home-hero__btn scramble" href="?go=workshop" target="_parent" data-text="Open workshop">
+                <span>Open workshop</span>
+              </a>
+              <a class="home-hero__link scramble" href="#how" data-text="See how it works">
+                <span>See how it works</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="scroll-cue" id="scrollCue">Scroll to meet, then apart</div>
+    </section>
+  </div>
+
+  <section class="band" id="how">
+    <h2>How a set gets made</h2>
+    <p>Three sharp steps from source material to files you can teach with.</p>
+    <div class="steps">
+      <article class="step">
+        <div class="n">01 Source</div>
+        <h3>Bring a topic</h3>
+        <p>Type text, upload a PDF, or drop an image with OCR-readable content.</p>
+      </article>
+      <article class="step">
+        <div class="n">02 Format</div>
+        <h3>Pick the sheet</h3>
+        <p>Summary, Q&amp;A, MCQ, or one complete worksheet with all three.</p>
+      </article>
+      <article class="step">
+        <div class="n">03 Export</div>
+        <h3>Take it with you</h3>
+        <p>Download TXT, JSON, or CSV for class packs and revision sets.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="band" id="formats">
+    <h2>Built for offline classrooms.</h2>
+    <p>After the one-time model download, generation stays on your machine. No cloud round-trips while you generate.</p>
+    <a class="fp__cta-btn scramble" href="?go=workshop" target="_parent" data-text="Start generating"><span>Start generating</span></a>
+  </section>
+
+  <footer class="site">
+    <span>
+      ANEXA Offline Synthetic Data<br />
+      <a href="https://github.com/pathakaanya12" target="_blank" rel="noopener noreferrer">Made By Aanya Pathak</a>
+    </span>
+    <span>Layout &amp; motion adapted from Anthracite Studio public CSS</span>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script>
+    /* Laptop/desktop: fill parent viewport, then pin hero to that height */
+    (function setVVH() {
+      function fitFrame() {
+        try {
+          if (!window.frameElement || !window.parent || window.parent === window) return;
+          var ph = window.parent.innerHeight || window.parent.document.documentElement.clientHeight || 800;
+          var frame = window.frameElement;
+          frame.style.height = ph + "px";
+          frame.style.width = "100%";
+          frame.style.maxHeight = "none";
+          var wrap = frame.closest('[data-testid="stIFrame"]') || frame.parentElement;
+          if (wrap && wrap.style) {
+            wrap.style.position = "fixed";
+            wrap.style.inset = "0";
+            wrap.style.width = "100vw";
+            wrap.style.height = ph + "px";
+            wrap.style.zIndex = "40";
+            wrap.style.margin = "0";
+          }
+        } catch (e) {}
+      }
+      function read() {
+        fitFrame();
+        var h = Math.max(520, window.innerHeight || 720);
+        document.documentElement.style.setProperty("--vvh", h + "px");
+        document.documentElement.classList.toggle("is-laptop", h <= 920 && (window.innerWidth || 0) >= 900);
+      }
+      read();
+      window.addEventListener("resize", read);
+      try { window.parent.addEventListener("resize", read); } catch (e) {}
+      setTimeout(read, 60);
+      setTimeout(read, 320);
+    })();
+
+    /* Nav toggle */
+    (function () {
+      var nav = document.getElementById("nav");
+      var btn = document.getElementById("navToggle");
+      btn.addEventListener("click", function () {
+        var open = nav.classList.toggle("is-open");
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      });
+      nav.querySelectorAll(".bottom-nav__link").forEach(function (a) {
+        a.addEventListener("click", function () {
+          nav.classList.remove("is-open");
+          btn.setAttribute("aria-expanded", "false");
+        });
+      });
+    })();
+
+    /* Dual Scramble */
+    (function () {
+      var GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%/+=";
+      document.querySelectorAll(".scramble").forEach(function (el) {
+        var span = el.querySelector("span") || el;
+        var finalText = el.getAttribute("data-text") || span.textContent;
+        el.addEventListener("mouseenter", function () {
+          if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var frames = 10, i = 0;
+          function tick() {
+            i++;
+            var out = "";
+            for (var c = 0; c < finalText.length; c++) {
+              if (finalText[c] === " ") { out += " "; continue; }
+              out += (i / frames > c / finalText.length)
+                ? finalText[c]
+                : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+            }
+            span.textContent = out;
+            span.style.color = i < frames ? "#0000ff" : "";
+            if (i < frames) requestAnimationFrame(tick);
+          }
+          tick();
+        });
+        el.addEventListener("mouseleave", function () {
+          span.textContent = finalText;
+          span.style.color = "";
+        });
+      });
+    })();
+
+    /* ========== Hands-meet from ORIGINAL Anthracite hand photo ==========
+       Source: footer-sample.webp (Creation-of-Adam hands) → luminance → blue glyphs
+       Same phases as HomeHero: rise → contact → wave → emblem. Auto-loops.
+    ========== */
+    (function handsMeetLens() {
+      var canvas = document.getElementById("pixelLens");
+      var img = document.getElementById("handSource");
+      var stage = canvas && canvas.closest("[data-pixel-lens]");
+      var hero = document.querySelector("[data-hero-open]");
+      if (!canvas || !hero || !img) return;
+
+      var ctx = canvas.getContext("2d", { alpha: false });
+      var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+      var BLUE = [0, 4, 235];
+      var LT = [140, 145, 255];
+      var pointer = { x: 0.5, y: 0.55, tx: 0.5, ty: 0.55, on: 0 };
+      var pose = { rise: 0, contact: 0, wave: 0, open: 0 };
+      var field = [], hands = { cells: [], tipL: null, tipR: null, w: 1, h: 1, stepX: 8, font: 12 };
+      var emblem = [];
+      var subEmblem = [];
+      var cssW = 1, cssH = 1;
+      var scrollProgress = 0;
+      var loopT0 = 0;
+      var ready = false;
+
+      function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+      function easeInOut(t) {
+        t = clamp(t, 0, 1);
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function lum(d, i) {
+        return Math.max(0, Math.min(255, (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] - 128) * 1.3 + 128));
+      }
+      function colorFor(t) {
+        // dark navy → electric → light (Anthracite gradient)
+        if (t < 0.22) return [lerp(4, 0, t / 0.22), lerp(4, 0, t / 0.22), lerp(14, 160, t / 0.22)];
+        if (t < 0.5) return [lerp(0, 0, (t - 0.22) / 0.28), lerp(0, 4, (t - 0.22) / 0.28), lerp(160, 235, (t - 0.22) / 0.28)];
+        return [lerp(0, 180, (t - 0.5) / 0.5), lerp(4, 185, (t - 0.5) / 0.5), lerp(235, 255, (t - 0.5) / 0.5)];
+      }
+
+      function buildFromImage() {
+        if (!img.naturalWidth) return false;
+        // Crop non-white content like Anthracite computeCrop
+        var tw = 400;
+        var th = Math.round(img.naturalHeight * tw / img.naturalWidth);
+        var probe = document.createElement("canvas");
+        probe.width = tw; probe.height = th;
+        var pg = probe.getContext("2d");
+        pg.drawImage(img, 0, 0, tw, th);
+        var pd = pg.getImageData(0, 0, tw, th).data;
+        var top = th, bot = -1;
+        for (var y = 0; y < th; y++) {
+          for (var x = 0; x < tw; x++) {
+            var pi = (y * tw + x) * 4;
+            if (pd[pi + 3] < 16) continue;
+            if (lum(pd, pi) > 250) continue; // skip near-white bg
+            if (y < top) top = y;
+            if (y > bot) bot = y;
+          }
+        }
+        if (bot < top) { top = 0; bot = th - 1; }
+        var pad = (bot - top + 1) * 0.08;
+        var sy = Math.max(0, (top - pad) * img.naturalHeight / th);
+        var sh = Math.min(img.naturalHeight, (bot + 1 + pad) * img.naturalHeight / th) - sy;
+
+        // Sample hands into glyph cells
+        var cols = 270;
+        var rows = Math.max(40, Math.round(sh / img.naturalWidth * cols * 0.85));
+        var samp = document.createElement("canvas");
+        samp.width = cols; samp.height = rows;
+        var sg = samp.getContext("2d");
+        sg.drawImage(img, 0, sy, img.naturalWidth, sh, 0, 0, cols, rows);
+        var sd = sg.getImageData(0, 0, cols, rows).data;
+
+        var cells = [];
+        var tipL = null, tipR = null;
+        var lums = [];
+        for (var ry = 0; ry < rows; ry++) {
+          for (var rx = 0; rx < cols; rx++) {
+            var si = (ry * cols + rx) * 4;
+            if (sd[si + 3] < 16) continue;
+            var L = lum(sd, si);
+            if (L > 250) continue;
+            lums.push(L);
+            cells.push({ x: rx, y: ry, L: L });
+          }
+        }
+        lums.sort(function (a, b) { return a - b; });
+        var lo = lums[Math.floor(lums.length * 0.04)] || 0;
+        var hi = lums[Math.floor(lums.length * 0.96)] || 255;
+        var span = Math.max(1, hi - lo);
+
+        hands.cells = cells.map(function (c) {
+          var t = clamp((c.L - lo) / span, 0, 1);
+          var col = colorFor(1 - t); // darker photo → brighter glyph accents
+          var side = c.x < cols / 2 ? "L" : "R";
+          var cell = {
+            x: c.x, y: c.y, side: side,
+            col: "rgb(" + (col[0] | 0) + "," + (col[1] | 0) + "," + (col[2] | 0) + ")",
+            ch: GLYPHS[(Math.random() * 36) | 0],
+            seed: (Math.random() * 1000) | 0,
+            live: Math.random() < 0.09,
+            thr: 0.1 + Math.abs(c.x / cols - 0.5) * 1.4,
+            tw: 170 + Math.random() * 340
+          };
+          // fingertip candidates near contact (inner, upper)
+          if (c.y < rows * 0.45) {
+            if (side === "L" && (!tipL || c.x > tipL.x)) tipL = cell;
+            if (side === "R" && (!tipR || c.x < tipR.x)) tipR = cell;
+          }
+          return cell;
+        });
+        hands.tipL = tipL;
+        hands.tipR = tipR;
+        hands.cols = cols;
+        hands.rows = rows;
+        hands.aspect = cols / rows;
+
+        // ambient field
+        field = [];
+        var fc = 64, fr = 36;
+        for (var r = 0; r < fr; r++) {
+          for (var c = 0; c < fc; c++) {
+            if (Math.random() > 0.48) continue;
+            field.push({
+              x: (c + 0.5) / fc, y: (r + 0.5) / fr,
+              seed: (Math.random() * 1000) | 0,
+              a: 0.045 + Math.random() * 0.09,
+              ph: Math.random(),
+              rate: 1 + ((Math.random() * 3) | 0)
+            });
+          }
+        }
+
+        // Glyph stamp helper — same sparse style for ANEXA + subtitle
+        function stampGlyphs(text, emW, emH, fontPx, letterGap) {
+          var out = [];
+          var em = document.createElement("canvas");
+          em.width = emW; em.height = emH;
+          var eg = em.getContext("2d");
+          eg.fillStyle = "#000"; eg.fillRect(0, 0, emW, emH);
+          eg.fillStyle = "#fff";
+          eg.font = "700 " + fontPx + "px 'Instrument Serif', Georgia, serif";
+          eg.textAlign = "center"; eg.textBaseline = "middle";
+          if (letterGap > 0) {
+            var startX = emW / 2 - ((text.length - 1) * letterGap) / 2;
+            for (var li = 0; li < text.length; li++) {
+              var ch = text.charAt(li);
+              if (ch === " ") continue; // word gaps stay empty
+              eg.fillText(ch, startX + li * letterGap, emH / 2 + 1);
+            }
+          } else {
+            eg.fillText(text, emW / 2, emH / 2 + 1);
+          }
+          var ed = eg.getImageData(0, 0, emW, emH).data;
+          for (var ey = 0; ey < emH; ey += 2) {
+            for (var ex = 0; ex < emW; ex += 2) {
+              if (ed[(ey * emW + ex) * 4] < 140) continue;
+              out.push({
+                dx: (ex - emW / 2) / emH,
+                dy: (ey - emH / 2) / emH,
+                ch: GLYPHS[(Math.random() * 36) | 0],
+                seed: (Math.random() * 1000) | 0,
+                live: Math.random() < 0.14
+              });
+            }
+          }
+          return out;
+        }
+        emblem = stampGlyphs("ANEXA", 260, 48, 40, 48);
+        // Wide canvas + letter gaps so subtitle reads (not a fused blob)
+        subEmblem = stampGlyphs("OFFLINE AI DATA GENERATOR", 520, 28, 16, 18);
+        canvas.dataset.cells = String(hands.cells.length);
+        return hands.cells.length > 200;
+      }
+
+      function measure() {
+        var host = stage || canvas.parentElement;
+        return {
+          w: host.clientWidth || window.innerWidth,
+          h: host.clientHeight || window.innerHeight
+        };
+      }
+      function resize() {
+        var m = measure();
+        cssW = m.w; cssH = m.h;
+        if (cssW < 2 || cssH < 2) return;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(cssW * dpr);
+        canvas.height = Math.floor(cssH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      /* Anthracite HomeHero scrub (bidirectional — scroll back reverses):
+         rise 0.05→0.40 → contact 0.28→0.50 → wave 0.52→0.97 → open = 2*wave
+         After meet, open pulls hands APART again while the wave expands. */
+      function drive(e) {
+        pose.rise = easeInOut(clamp((e - 0.05) / 0.35, 0, 1));
+        pose.contact = easeInOut(clamp((e - 0.28) / 0.22, 0, 1));
+        var waveT = clamp((e - 0.52) / 0.45, 0, 1);
+        pose.wave = Math.pow(waveT, 1.25); // 0..1
+        pose.open = clamp(pose.wave * 2, 0, 1); // Anthracite: open = 2 * wave
+      }
+
+      function layout() {
+        // Wide hands so wrists stay in-frame while parting (no side black gaps)
+        var handW = cssW * 1.55;
+        var handH = handW / hands.aspect;
+        if (handH > cssH * 0.44) {
+          handH = cssH * 0.44;
+          handW = handH * hands.aspect;
+        }
+        var ox = (cssW - handW) / 2;
+        var baseY = cssH - handH - cssH * 0.03;
+        var oyMeet = lerp(baseY, baseY - cssH * 0.07, pose.rise);
+        var oy = oyMeet + pose.open * (handH * 0.85 + cssH * 0.08);
+        // Image already nearly-touching; small rest gap, modest open (Anthracite feel)
+        var restGap = cssW * 0.06;
+        var openGap = cssW * 0.18;
+        var gap = restGap * (1 - pose.contact) + openGap * pose.open;
+        var stepX = handW / hands.cols;
+        var stepY = handH / hands.rows;
+        var tipLx = hands.tipL ? ox + (hands.tipL.x + 0.5) * stepX - gap : cssW * 0.42;
+        var tipRx = hands.tipR ? ox + (hands.tipR.x + 0.5) * stepX + gap : cssW * 0.58;
+        var tipY = hands.tipL
+          ? oy + (hands.tipL.y + 0.5) * stepY
+          : oy + handH * 0.35;
+        // Emblem stays at meet point (Anthracite) — hands leave, name stays
+        var meetTipY = hands.tipL
+          ? oyMeet + (hands.tipL.y + 0.5) * stepY
+          : oyMeet + handH * 0.35;
+        return {
+          ox: ox, oy: oy, handW: handW, handH: handH,
+          gap: gap, stepX: stepX, stepY: stepY,
+          touchX: (tipLx + tipRx) / 2, touchY: tipY,
+          emblemX: cssW * 0.5, emblemY: meetTipY,
+          font: Math.max(9, stepX * 1.12),
+          alpha: clamp(1 - pose.open * 1.05, 0, 1)
+        };
+      }
+
+      var progress = 0; // smoothed 0..1 — SCROLL scrub (Anthracite)
+      var replayFrom = -1;
+      var cue = document.getElementById("scrollCue");
+
+      /* Raw scroll → progress. Works when iframe itself scrolls (viewport-tall). */
+      function readScrollProgress() {
+        var pin = hero.offsetHeight - window.innerHeight;
+        if (pin < 1) return 0;
+        return clamp(window.scrollY / pin, 0, 1);
+      }
+      function onScroll() {
+        scrollProgress = readScrollProgress();
+        if (cue) cue.classList.toggle("is-hide", scrollProgress > 0.08);
+      }
+      window.addEventListener("scroll", onScroll, { passive: true });
+
+      function drawFrame(now) {
+        var m = measure();
+        if (Math.abs(m.w - cssW) > 1 || Math.abs(m.h - cssH) > 1 || cssW < 2) resize();
+        if (!ready || cssW < 2) {
+          requestAnimationFrame(drawFrame);
+          return;
+        }
+
+        // Always re-read scroll (ScrollTrigger flaky in srcdoc)
+        scrollProgress = readScrollProgress();
+        var target = scrollProgress;
+
+        if (reduce) {
+          target = 0.72;
+        } else if (replayFrom > 0) {
+          target = clamp((now - replayFrom) / 3400, 0, 1);
+          if (target >= 1) replayFrom = -1;
+        }
+
+        // smooth scrub both ways (scroll up = reverse meet → apart)
+        progress += (target - progress) * 0.22;
+        drive(progress);
+
+        var sec = (now - loopT0) / 1000;
+
+        // pointer lerp (HomeHero uses ~0.25)
+        pointer.on += ((pointer.seen ? 1 : 0) - pointer.on) * 0.12;
+        if (pointer.on < 0.004) pointer.on = 0;
+        pointer.x += (pointer.tx - pointer.x) * 0.25;
+        pointer.y += (pointer.ty - pointer.y) * 0.25;
+
+        ctx.fillStyle = "#04040e";
+        ctx.fillRect(0, 0, cssW, cssH);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        var L = layout();
+        var waveR = pose.wave * cssW * 0.85;
+        var waveBand = cssW * 0.038;
+        var px = pointer.x * cssW, py = pointer.y * cssH;
+        var pRad = cssW * (0.14); // bigger warp radius
+        var tick = Math.floor(now / 42);
+        var I = now;
+        var muted = progress > 0.02; // during sequence, ambient quieter
+
+        // ——— ambient field + pointer warp ———
+        var fSize = Math.max(7, cssW / 70 * 0.45);
+        ctx.font = "700 " + fSize + "px 'Sometype Mono', monospace";
+        for (var i = 0; i < field.length; i++) {
+          var f = field[i];
+          var fx = f.x * cssW, fy = f.y * cssH;
+          var ring = pose.wave > 0 ? 1 - Math.abs(Math.hypot(fx - L.touchX, fy - L.touchY) - waveR) / waveBand : 0;
+          ring = clamp(ring, 0, 1);
+          var dist = Math.hypot(fx - px, fy - py);
+          var warp = pointer.on * clamp(1 - dist / pRad, 0, 1);
+          if (ring > 0) {
+            ctx.fillStyle = "rgba(" + LT[0] + "," + LT[1] + "," + LT[2] + "," + (ring * 0.95).toFixed(3) + ")";
+            ctx.fillText(GLYPHS[(f.seed + tick) % 36], fx, fy);
+          } else if (warp > 0.02) {
+            // pull glyphs toward cursor (interactive)
+            var pull = warp * 14;
+            var ang = Math.atan2(fy - py, fx - px);
+            fx -= Math.cos(ang) * pull;
+            fy -= Math.sin(ang) * pull;
+            ctx.fillStyle = warp > 0.55
+              ? "#ffffff"
+              : "rgba(" + LT[0] + "," + LT[1] + "," + LT[2] + "," + (0.2 + 0.75 * warp).toFixed(3) + ")";
+            ctx.fillText(GLYPHS[(f.seed + tick) % 36], fx, fy);
+          } else if (!muted || f.a > 0.07) {
+            var pulse = 0.55 + 0.45 * Math.sin((sec * 0.7 + f.ph) * Math.PI * 2);
+            var aa = f.a * pulse * (muted ? 0.45 : 1);
+            ctx.fillStyle = "rgba(0,4,235," + aa.toFixed(3) + ")";
+            ctx.fillText(GLYPHS[(f.seed + Math.floor(sec * f.rate * 8)) % 36], fx, fy);
+          }
+        }
+
+        // ——— hands: meet then FULLY leave (sides + down + fade) ———
+        if (L.alpha > 0.02) {
+          ctx.globalAlpha = L.alpha;
+          ctx.font = "700 " + L.font.toFixed(1) + "px 'Sometype Mono', monospace";
+          for (var h = 0; h < hands.cells.length; h++) {
+            var cell = hands.cells[h];
+            var sx = cell.side === "L" ? -L.gap : L.gap;
+            var hx = L.ox + (cell.x + 0.5) * L.stepX + sx;
+            var hy = L.oy + (cell.y + 0.5) * L.stepY;
+
+            var hd = Math.hypot(hx - px, hy - py);
+            var hw = pointer.on * clamp(1 - hd / pRad, 0, 1);
+            if (hw > 0.02) {
+              var hang = Math.atan2(hy - py, hx - px) || 0;
+              var push = hw * L.font * 0.55;
+              hx += Math.cos(hang) * push;
+              hy += Math.sin(hang) * push;
+            }
+
+            // Keep drawing past edges so wrists don't look chopped mid-hand
+            if (hx < -140 || hx > cssW + 140 || hy < -100 || hy > cssH + 100) continue;
+
+            var ringH = pose.wave > 0 ? 1 - Math.abs(Math.hypot(hx - L.touchX, hy - L.touchY) - waveR) / waveBand : 0;
+            ringH = clamp(ringH, 0, 1);
+            var ch = cell.live ? GLYPHS[(cell.seed + Math.floor(I / cell.tw)) % 36] : cell.ch;
+
+            if (ringH > 0.12 || hw > 0.45) {
+              ctx.fillStyle = ringH > 0.12 || hw > 0.7 ? "#ffffff" : "#c8caff";
+              ctx.fillText(GLYPHS[(cell.seed + tick) % 36], hx, hy);
+              continue;
+            }
+            ctx.fillStyle = cell.col;
+            ctx.fillText(ch, hx, hy);
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // contact flash at fingertips
+        var flash = clamp((pose.contact - 0.78) / 0.22, 0, 1) * (1 - clamp(pose.wave / 0.28, 0, 1));
+        if (flash > 0) {
+          var fr = cssW * (0.05 + pose.wave * 0.5);
+          var grd = ctx.createRadialGradient(L.touchX, L.touchY, 0, L.touchX, L.touchY, fr);
+          grd.addColorStop(0, "rgba(255,255,255," + (0.9 * flash).toFixed(3) + ")");
+          grd.addColorStop(0.28, "rgba(120,130,255," + (0.5 * flash).toFixed(3) + ")");
+          grd.addColorStop(1, "rgba(0,4,235,0)");
+          ctx.globalCompositeOperation = "lighter";
+          ctx.fillStyle = grd;
+          ctx.fillRect(L.touchX - fr, L.touchY - fr, fr * 2, fr * 2);
+          ctx.globalCompositeOperation = "source-over";
+        }
+
+        // emblem stamp — pinned, large (fills center like Anthracite A)
+        if (pose.wave > 0.04) {
+          // stamp aspect ~5.4 wide → keep word wide with letter gaps
+          var eScale = Math.min(cssW * 0.16, cssH * 0.32);
+          var eFont = Math.max(9, eScale / 11);
+          var eCX = L.emblemX, eCY = L.emblemY;
+          ctx.font = "700 " + eFont.toFixed(1) + "px 'Sometype Mono', monospace";
+          for (var e = 0; e < emblem.length; e++) {
+            var emc = emblem[e];
+            var readyE = pose.wave - Math.hypot(emc.dx, emc.dy) * 0.22 - 0.02;
+            if (readyE < 0) continue;
+            var ex = eCX + emc.dx * eScale;
+            var ey = eCY + emc.dy * eScale;
+            var ed = Math.hypot(ex - px, ey - py);
+            var ew = pointer.on * clamp(1 - ed / pRad, 0, 1);
+            if (ew > 0.02) {
+              var eang = Math.atan2(ey - py, ex - px) || 0;
+              ex += Math.cos(eang) * ew * eFont * 0.45;
+              ey += Math.sin(eang) * ew * eFont * 0.45;
+            }
+            ctx.fillStyle = readyE < 0.05 || ew > 0.55 ? "#fff" : "rgb(" + LT.join(",") + ")";
+            ctx.fillText(emc.live ? GLYPHS[(emc.seed + tick) % 36] : emc.ch, ex, ey);
+          }
+          if (pose.wave > 0.28 && subEmblem.length) {
+            // aspect ~18.5 wide — fit ~90% viewport, small glyphs so letters stay open
+            var sScale = Math.min(cssW * 0.048, cssH * 0.1);
+            var sFont = Math.max(5, sScale / 14);
+            var sCY = eCY + eScale * 0.78;
+            ctx.font = "700 " + sFont.toFixed(1) + "px 'Sometype Mono', monospace";
+            for (var s = 0; s < subEmblem.length; s++) {
+              var smc = subEmblem[s];
+              var readyS = pose.wave - Math.hypot(smc.dx * 0.2, smc.dy) * 0.3 - 0.18;
+              if (readyS < 0) continue;
+              var sx = eCX + smc.dx * sScale;
+              var sy = sCY + smc.dy * sScale;
+              ctx.fillStyle = readyS < 0.05 ? "#fff" : "rgb(" + LT.join(",") + ")";
+              ctx.fillText(smc.live ? GLYPHS[(smc.seed + tick) % 36] : smc.ch, sx, sy);
+            }
+          }
+        }
+
+        // veil / copy fade like Anthracite HomeHero
+        var inner = document.querySelector(".home-hero__inner");
+        if (inner && !reduce) {
+          var veil = clamp(progress / 0.22, 0, 1);
+          inner.style.opacity = String(1 - veil * 0.92);
+          inner.style.transform = "translateY(" + (-56 * veil) + "px)";
+          inner.style.visibility = veil >= 1 ? "hidden" : "";
+        }
+
+        if (!reduce) requestAnimationFrame(drawFrame);
+      }
+
+      function boot() {
+        try {
+          resize();
+          ready = buildFromImage();
+          canvas.dataset.boot = ready ? "loop" : "no-cells";
+          loopT0 = performance.now();
+          if (reduce) drive(0.72);
+          drawFrame(performance.now());
+        } catch (err) {
+          canvas.dataset.boot = "err:" + (err && err.message ? err.message : String(err));
+          console.error(err);
+        }
+      }
+
+      window.addEventListener("resize", resize);
+      if (typeof ResizeObserver !== "undefined" && stage) new ResizeObserver(resize).observe(stage);
+
+      // Pointer over whole hero stage (not only canvas) — Anthracite window tracking
+      pointer.seen = false;
+      function onPtr(ev) {
+        var r = (stage || canvas).getBoundingClientRect();
+        if (!r.width) return;
+        pointer.tx = clamp((ev.clientX - r.left) / r.width, 0, 1);
+        pointer.ty = clamp((ev.clientY - r.top) / r.height, 0, 1);
+        if (!pointer.seen) {
+          pointer.seen = true;
+          pointer.x = pointer.tx;
+          pointer.y = pointer.ty;
+        }
+      }
+      function onPtrOut(ev) {
+        if (ev.type === "pointerout" && ev.relatedTarget && (stage || canvas).contains(ev.relatedTarget)) return;
+        pointer.seen = false;
+      }
+      window.addEventListener("pointermove", onPtr, { passive: true });
+      document.addEventListener("pointerout", onPtrOut);
+      window.addEventListener("blur", function () { pointer.seen = false; });
+
+      canvas.style.cursor = "default";
+      canvas.addEventListener("click", function () {
+        if (reduce) return;
+        // click = jump scroll to start of meet, or replay scrub
+        window.scrollTo({ top: 0, behavior: "instant" });
+        replayFrom = performance.now();
+        progress = 0;
+      });
+
+      if (img.complete && img.naturalWidth) boot();
+      else img.addEventListener("load", boot);
+      setTimeout(function () { if (!ready) boot(); }, 80);
+      setTimeout(function () {
+        if (!ready) boot();
+        onScroll();
+      }, 400);
+    })();
+
+    /* Workshop CTAs — Streamlit iframe sandbox blocks parent.location.
+       Click the hidden Streamlit button in the parent document instead. */
+    (function workshopNav() {
+      function clickParentWorkshop() {
+        try {
+          var doc = window.parent.document;
+          var byKey = doc.querySelector(".st-key-anexa_nav_workshop button");
+          if (byKey) { byKey.click(); return true; }
+          var buttons = doc.querySelectorAll("button");
+          for (var i = 0; i < buttons.length; i++) {
+            var t = (buttons[i].textContent || "").replace(/\s+/g, " ").trim();
+            if (t === "Open workshop") {
+              buttons[i].click();
+              return true;
+            }
+          }
+        } catch (err) {
+          console.error("workshop nav", err);
+        }
+        return false;
+      }
+      document.querySelectorAll('a[href*="go=workshop"]').forEach(function (a) {
+        a.setAttribute("href", "#workshop");
+        a.removeAttribute("target");
+        a.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!clickParentWorkshop()) {
+            alert("Could not open workshop. Refresh and try again.");
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

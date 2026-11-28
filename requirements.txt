@@ -1,0 +1,23 @@
+# Core UI  (built-in modules csv, io, re, json used for data export — no extra install needed)
+streamlit
+
+# Text generation (local LLM — runs fully offline after model download)
+llama-cpp-python
+
+# Image generation (Stable Diffusion — optional, ~2.5 GB model)
+torch
+diffusers
+transformers
+sentencepiece
+torchvision
+
+# PDF processing
+pdfplumber
+
+# OCR (image + scanned PDF text extraction)
+pillow
+pytesseract
+pdf2image
+
+# Accelerate (optional — speeds up model loading on compatible hardware)
+accelerate

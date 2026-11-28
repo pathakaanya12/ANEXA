@@ -1,0 +1,55 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Local secrets / IDE
+.env
+.env.*
+!.env.example
+.git-auth.local
+.cursor/
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+.DS_Store
+
+# Streamlit secrets (keep config.toml)
+.streamlit/secrets.toml
+
+# Models & large binaries (reinstall locally via download_model.py / README)
+models/
+*.gguf
+*.safetensors
+bin/llama.cpp/
+bin/*.zip
+bin/_*.txt
+
+# Hugging Face / local caches
+.cache/
+**/huggingface/hub/
+
+# Runtime outputs
+outputs/
+*.log
+
+# Scratch
+tmp/
+temp/
+scratch/
