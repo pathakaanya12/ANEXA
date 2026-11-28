@@ -269,11 +269,6 @@ Text generation already runs on **CPU via llama.cpp**. Related images jump in qu
 | PDF / image text empty | Install Tesseract + Poppler; check PATH |
 | Upload icon text looks wrong | Hard-refresh; Material icon font is restored in app CSS |
 
-## Privacy notes
-
-- Default path keeps prompts, uploads, and outputs on-device.
-- Do not commit `venv/`, `models/`, or `outputs/`.
-
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
