@@ -50,13 +50,17 @@ It is designed for demos, teaching prototypes, and on-device experimentation: St
 
 ## Screenshots
 
-![ANEXA landing](docs/screenshots/landing.jpg)
-
 <table>
   <tr>
     <td width="100%" valign="top">
+      <img src="docs/screenshots/landing.jpg" alt="Home page" />
+      <p align="center"><sub>Home page</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="100%" valign="top">
       <img src="docs/screenshots/workshop.png" alt="Workshop" />
-      <p align="center"><sub>Workshop — text source, formats, TinyLlama + SD status</sub></p>
+      <p align="center"><sub>Workshop</sub></p>
     </td>
   </tr>
 </table>
